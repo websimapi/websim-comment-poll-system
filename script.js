@@ -54,11 +54,6 @@ class PollSystem {
             this.addPollOption();
         });
 
-        // DateTime picker
-        document.getElementById('datetime-display').addEventListener('click', () => {
-            this.openDateTimePicker();
-        });
-
         // Refresh comments button
         document.getElementById('refresh-comments').addEventListener('click', () => {
             this.loadComments();
@@ -80,12 +75,16 @@ class PollSystem {
 
     async createPoll() {
         const question = document.getElementById('poll-question').value;
-        const endDate = document.getElementById('poll-end-date').value;
+        const durationDays = parseInt(document.getElementById('poll-duration').value);
         
-        if (!endDate) {
-            alert('Please select an end date and time');
+        if (!durationDays || durationDays < 1) {
+            alert('Please enter a valid number of days (minimum 1)');
             return;
         }
+        
+        // Calculate end date
+        const endDate = new Date();
+        endDate.setDate(endDate.getDate() + durationDays);
         
         // Collect options (only non-empty ones)
         const options = [];
@@ -108,7 +107,7 @@ class PollSystem {
             const poll = await this.room.collection('poll').create({
                 question: question,
                 options: options,
-                end_date: endDate,
+                end_date: endDate.toISOString(),
                 start_date: new Date().toISOString(),
                 active: true
             });
@@ -118,8 +117,7 @@ class PollSystem {
 
             // Reset form
             document.getElementById('create-poll-form').reset();
-            document.getElementById('datetime-display').textContent = 'Select end date and time';
-            document.getElementById('datetime-display').classList.remove('selected');
+            document.getElementById('poll-duration').value = 1;
             
             // Hide extra options and reset add button
             const letters = ['C', 'D', 'E', 'F'];
