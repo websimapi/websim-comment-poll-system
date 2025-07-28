@@ -381,6 +381,44 @@
                 transform: translateY(0);
             }
         }
+
+        .datetime-picker-container {
+            position: relative;
+        }
+
+        .datetime-button {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+            color: #6b7280;
+        }
+
+        .datetime-button:hover {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .datetime-button.selected {
+            color: #111827;
+            border-color: #4f46e5;
+        }
+
+        #add-option-btn:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        #add-option-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
     </style>
 </head>
 <body>
@@ -397,31 +435,39 @@
                 
                 <div class="form-group">
                     <label>Poll Options:</label>
-                    <div class="options-container">
+                    <div class="options-container" id="options-container">
                         <div class="option-input" data-letter="A">
                             <input type="text" id="option-a" placeholder="Option A" required>
                         </div>
                         <div class="option-input" data-letter="B">
                             <input type="text" id="option-b" placeholder="Option B" required>
                         </div>
-                        <div class="option-input" data-letter="C">
+                        <div class="option-input" data-letter="C" style="display: none;">
                             <input type="text" id="option-c" placeholder="Option C">
                         </div>
-                        <div class="option-input" data-letter="D">
+                        <div class="option-input" data-letter="D" style="display: none;">
                             <input type="text" id="option-d" placeholder="Option D">
                         </div>
-                        <div class="option-input" data-letter="E">
+                        <div class="option-input" data-letter="E" style="display: none;">
                             <input type="text" id="option-e" placeholder="Option E">
                         </div>
-                        <div class="option-input" data-letter="F">
+                        <div class="option-input" data-letter="F" style="display: none;">
                             <input type="text" id="option-f" placeholder="Option F">
                         </div>
                     </div>
+                    <button type="button" id="add-option-btn" class="btn" style="margin-top: 10px; padding: 8px 16px; font-size: 14px; background: #10b981;">
+                        + Add Option
+                    </button>
                 </div>
                 
                 <div class="form-group">
                     <label for="poll-end-date">End Date & Time:</label>
-                    <input type="datetime-local" id="poll-end-date" required>
+                    <div class="datetime-picker-container">
+                        <input type="datetime-local" id="poll-end-date" required style="display: none;">
+                        <button type="button" id="datetime-display" class="datetime-button">
+                            Select end date and time
+                        </button>
+                    </div>
                 </div>
                 
                 <button type="submit" class="btn">Create Poll</button>
@@ -450,4 +496,3 @@
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
-

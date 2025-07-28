@@ -49,6 +49,16 @@ class PollSystem {
             this.createPoll();
         });
 
+        // Add option button
+        document.getElementById('add-option-btn').addEventListener('click', () => {
+            this.addPollOption();
+        });
+
+        // DateTime picker
+        document.getElementById('datetime-display').addEventListener('click', () => {
+            this.openDateTimePicker();
+        });
+
         // Refresh comments button
         document.getElementById('refresh-comments').addEventListener('click', () => {
             this.loadComments();
@@ -71,6 +81,11 @@ class PollSystem {
     async createPoll() {
         const question = document.getElementById('poll-question').value;
         const endDate = document.getElementById('poll-end-date').value;
+        
+        if (!endDate) {
+            alert('Please select an end date and time');
+            return;
+        }
         
         // Collect options (only non-empty ones)
         const options = [];
@@ -103,6 +118,21 @@ class PollSystem {
 
             // Reset form
             document.getElementById('create-poll-form').reset();
+            document.getElementById('datetime-display').textContent = 'Select end date and time';
+            document.getElementById('datetime-display').classList.remove('selected');
+            
+            // Hide extra options and reset add button
+            const letters = ['C', 'D', 'E', 'F'];
+            letters.forEach(letter => {
+                const optionEl = document.querySelector(`[data-letter="${letter}"]`);
+                if (optionEl) {
+                    optionEl.style.display = 'none';
+                }
+            });
+            
+            const addButton = document.getElementById('add-option-btn');
+            addButton.disabled = false;
+            addButton.textContent = '+ Add Option';
             
             this.showSuccess('Poll created successfully!');
         } catch (error) {
@@ -406,6 +436,78 @@ ${optionsText}
         
         setTimeout(() => success.remove(), 5000);
     }
+
+    addPollOption() {
+        const letters = ['C', 'D', 'E', 'F'];
+        const addButton = document.getElementById('add-option-btn');
+        
+        for (let letter of letters) {
+            const optionEl = document.querySelector(`[data-letter="${letter}"]`);
+            if (optionEl && optionEl.style.display === 'none') {
+                optionEl.style.display = 'block';
+                optionEl.classList.add('animate-in');
+                
+                // Disable button if we've reached the maximum
+                if (letter === 'F') {
+                    addButton.disabled = true;
+                    addButton.textContent = 'Maximum options reached';
+                }
+                break;
+            }
+        }
+    }
+
+    openDateTimePicker() {
+        const input = document.getElementById('poll-end-date');
+        const button = document.getElementById('datetime-display');
+        
+        // Set minimum date to current time
+        const now = new Date();
+        const minDateTime = new Date(now.getTime() + 5 * 60000); // 5 minutes from now
+        input.min = minDateTime.toISOString().slice(0, 16);
+        
+        // If no value set, default to 1 hour from now
+        if (!input.value) {
+            const defaultEnd = new Date(now.getTime() + 60 * 60000); // 1 hour from now
+            input.value = defaultEnd.toISOString().slice(0, 16);
+        }
+        
+        // Temporarily show the input and trigger click
+        input.style.position = 'absolute';
+        input.style.visibility = 'hidden';
+        input.style.display = 'block';
+        input.focus();
+        input.showPicker?.(); // Modern browsers
+        
+        // Listen for changes
+        const handleChange = () => {
+            if (input.value) {
+                const selectedDate = new Date(input.value);
+                button.textContent = selectedDate.toLocaleString();
+                button.classList.add('selected');
+            }
+            input.style.display = 'none';
+            input.removeEventListener('change', handleChange);
+            input.removeEventListener('blur', handleBlur);
+        };
+        
+        const handleBlur = (e) => {
+            // Small delay to allow change event to fire first
+            setTimeout(() => {
+                if (input.value) {
+                    const selectedDate = new Date(input.value);
+                    button.textContent = selectedDate.toLocaleString();
+                    button.classList.add('selected');
+                }
+                input.style.display = 'none';
+                input.removeEventListener('change', handleChange);
+                input.removeEventListener('blur', handleBlur);
+            }, 100);
+        };
+        
+        input.addEventListener('change', handleChange);
+        input.addEventListener('blur', handleBlur);
+    }
 }
 
 // Initialize the poll system
@@ -413,4 +515,3 @@ const pollSystem = new PollSystem();
 
 // Make it globally available for onclick handlers
 window.pollSystem = pollSystem;
-
