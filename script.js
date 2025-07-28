@@ -472,12 +472,17 @@ ${optionsText}
             input.value = defaultEnd.toISOString().slice(0, 16);
         }
         
-        // Temporarily show the input and trigger click
-        input.style.position = 'absolute';
-        input.style.visibility = 'hidden';
+        // Show the input and trigger click
         input.style.display = 'block';
+        input.style.position = 'absolute';
+        input.style.top = button.offsetTop + 'px';
+        input.style.left = button.offsetLeft + 'px';
+        input.style.width = button.offsetWidth + 'px';
+        input.style.height = button.offsetHeight + 'px';
+        input.style.opacity = '0';
+        input.style.zIndex = '1000';
         input.focus();
-        input.showPicker?.(); // Modern browsers
+        input.click();
         
         // Listen for changes
         const handleChange = () => {
